@@ -52,7 +52,12 @@ textarea{resize:none;height:56px;}
     <label>お名前<span class="req">必須</span></label>
     <input type="text" id="q-name" placeholder="山田 太郎">
     <label>生年月日（西暦）<span class="req">必須</span></label>
-    <input type="date" id="q-dob">
+    <div id="dob-grp" style="display:flex;gap:6px;align-items:center;">
+      <select id="q-dob-y" aria-label="年" style="flex:1.4"></select><span>年</span>
+      <select id="q-dob-m" aria-label="月" style="flex:1"></select><span>月</span>
+      <select id="q-dob-d" aria-label="日" style="flex:1"></select><span>日</span>
+    </div>
+    <input type="hidden" id="q-dob">
     <label>性別</label>
     <div class="radio-grp" id="q-sex"></div>
     <label>職業</label>
@@ -262,6 +267,24 @@ async function submitMondo(){
     btn.disabled=false; btn.innerHTML='送信する';
   }
 }
+
+(function(){
+  var y=document.getElementById('q-dob-y'),m=document.getElementById('q-dob-m'),d=document.getElementById('q-dob-d'),h=document.getElementById('q-dob');
+  function opt(s,v,t){var o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o);}
+  opt(y,'','年');for(var i=new Date().getFullYear();i>=1920;i--)opt(y,String(i),String(i));
+  opt(m,'','月');for(var j=1;j<=12;j++)opt(m,String(j),String(j));
+  function fillDays(){
+    var keep=d.value,n=31;
+    if(y.value&&m.value)n=new Date(+y.value,+m.value,0).getDate();
+    d.innerHTML='';opt(d,'','日');for(var k=1;k<=n;k++)opt(d,String(k),String(k));
+    if(keep&&+keep<=n)d.value=keep;
+  }
+  function sync(){
+    h.value=(y.value&&m.value&&d.value)?(y.value+'-'+('0'+m.value).slice(-2)+'-'+('0'+d.value).slice(-2)):'';
+  }
+  y.onchange=m.onchange=function(){fillDays();sync();};
+  d.onchange=sync;fillDays();
+})();
 </script>
 </body>
 </html>
